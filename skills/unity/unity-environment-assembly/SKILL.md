@@ -20,12 +20,13 @@ Assemble a layered environment exported from Blender into a Unity (URP) level sc
 - level layout: wave zones, gates, walkable regions, finish area, camera limits, difficulty
 
 ## Process
+0. **Blender is the source.** Never edit environment geometry, UVs or materials in Unity: the next export overwrites them. Mirror in the Blender scripts anything visual that must be set in the builder (sun rotation, backdrop placement), so both look the same.
 1. **Builder, not hand edits.** One editor menu builder per level (e.g. `BaldNinjAI → 6. Build <Level>`). It recreates the scene from the exports, and manual edits are ported back into it. Gameplay comes from a shared rig function with a per-level layout object (`BuildGameplay(GameplayLayout)`), never a copy of another scene builder.
 2. **Axes.** Blender FBX (`-Z` forward, `Y` up, baked) arrives in Unity mirrored on X and Z. Rotate the environment root 180° on Y instead of fixing assets one by one. Probe the bounds once after the first import to confirm.
 3. **Materials.** Extract the FBX materials to a project folder once (`AssetDatabase.ExtractAsset`, plus `AddRemap` for shared names) and set them up as URP Lit: base and normal maps matched by name, double-sided for leaves and paper, smoothness per family. Avoid emission on URP Lit for glowing bits; unlit materials plus point lights are cheaper and render reliably.
 4. **Layers in the scene.** Static flags on the static layers; the backdrop card is an alpha-clipped unlit quad at real depth; sun, sky and linear fog; a post-processing volume (bloom, ACES, grade, vignette).
 5. **Enterable buildings.** Use a cutaway component that hides the camera-facing wall and enables the interior only while the player is inside (the interior costs nothing outside). Add interior lights (embers, windows, light shafts) and smoke as particles.
-6. **Walkable height.** Register raised walkable meshes (steps, decks, floors) as ground surfaces with a mesh collider; actors sample the ground height instead of assuming `y = 0`, and flat scenes keep working with no surfaces registered.
+6. **Walkable height.** Register raised walkable meshes (steps, decks, floors) as ground surfaces with a mesh collider; actors sample the ground height instead of assuming `y = 0`, and flat scenes keep working with no surfaces registered. Make actors' CharacterControllers ignore those surfaces (`Physics.IgnoreCollision`): with `stepOffset = 0` they otherwise stop dead at the first step. Solid props standing on the path (statues, pillars) get their own colliders in the builder.
 7. **Play area.** Give the play area multiple regions, with some unlocked at runtime (e.g. an interior behind breakable doors). The builder authors it, so nothing relies on `Find*` auto-attach.
 8. **Breakables and objectives.** Turn each destructible into a breakable component (HP, drop table, initializer wired to the match). Add a door gate that unlocks regions when every door breaks, and a finish area that completes the level once the waves are cleared.
 9. **Decals.** Use transparent quads (not alpha-clipped) with the decal textures, parented to the interior so they hide with it.
@@ -55,6 +56,8 @@ Assemble a layered environment exported from Blender into a Unity (URP) level sc
 - actors pinned to `y = 0` so stairs and raised floors cannot be used
 - `Find*`-based play areas, or a single rectangle that blocks interiors forever
 - trying batch builds while the editor holds the project lock, or forgetting the scene must be rebuilt after builder changes
+- patching environment visuals in Unity (texture flips, material tweaks) instead of in Blender
+- walkable colliders that block the CharacterController at stair risers
 
 ## Related Agents
 - 3d-environment-artist

@@ -33,9 +33,11 @@ Select only the engine assembly skill that matches the active engine profile (to
 - exported assets per layer, a transparent backdrop render, decal textures, and reference renders from the gameplay camera
 - the engine scene assembled by an editor builder via the engine skill (`unity-environment-assembly` for Unity), with gameplay wiring
 - a polygon and texture budget report per layer, and an updated project plan with the next steps
+- the project's environment workflow document (Blender first, then the engine), created or kept current, with a pointer in the project `CLAUDE.md`
 
 ## Notes
 - Authoring is engine-neutral. Engine assembly uses the engine-specific skill for the active profile.
+- Blender is the source asset: every visual change goes into the build scripts and is exported, and the engine only assembles. Get the owner's approval of the review renders before exporting.
 - Ask for missing references (interiors, materials, entrances) before building them. Use owner-provided images directly where possible.
 - Review renders after every significant step. Do not hand over work that has not been compared with its reference.
 - Hand performance concerns to `performance-reviewer` and layout or gameplay conflicts to `level-designer`.
